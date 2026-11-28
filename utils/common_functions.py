@@ -30,7 +30,6 @@ def _apply_memory_fix(feature_matrix):
         hybrid_size = 0
 
         if 'HDD' in entry:
-            print(entry)
             if 'SSD' in entry:
                 ssd_size_str = entry.split(' +  ')
                 if 'TB' in ssd_size_str[0]:
