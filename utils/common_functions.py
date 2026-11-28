@@ -1,11 +1,77 @@
 # A collection of useful common functions
 import pandas as pd
-def get_data():
+def get_data(apply_gar_fix:bool = False):
     "Helper function to directly get the feature matrix and target vector"
     raw_data = pd.read_csv('laptop_price - dataset.csv')
     target_vector = (raw_data['Price (Euro)'])
     feature_matrix = raw_data.drop(['Price (Euro)','Product'], axis='columns')
-    print(feature_matrix)
+    
+    if apply_gar_fix:
+        #fixing memory column
+        feature_matrix = _apply_memory_fix(feature_matrix)
+
     return(feature_matrix,target_vector)
 
-get_data()
+
+
+
+
+def _apply_memory_fix(feature_matrix):
+    memory = feature_matrix['Memory']
+    ssd = []
+    hdd = []
+    flash = []
+    hybrid = []
+    other = []
+
+    for entry in memory:
+        ssd_size = 0
+        hdd_size = 0
+        flash_size = 0
+        hybrid_size = 0
+
+        if 'HDD' in entry:
+            if 'SSD' in entry:
+                ssd_size_str = entry.split(' +  ')
+                if 'TB' in ssd_size_str[0]:
+                    ssd_size= float((ssd_size_str[0].split('TB'))[0])*1024
+                else:
+                    ssd_size = float((ssd_size_str[0].split('GB'))[0])
+
+                if 'TB' in ssd_size_str[1]:
+                    hdd_size= float((ssd_size_str[1].split('TB'))[0])*1024
+                else:
+                    hdd_size = float((ssd_size_str[1].split('GB'))[0])
+            else:
+                if 'TB' in ssd_size_str[0]:
+                    hdd_size+= float((ssd_size_str[0].split('TB'))[0])*1024
+                else:
+                    hdd_size+= float((ssd_size_str[0].split('GB'))[0])
+        elif 'SSD' in entry:
+            raw = entry.split(' +  ')
+            for i in raw:
+                if 'TB' in i:
+                    ssd_size+=float((i.split('TB'))[0])*1024
+                elif 'Hybrid' in i:
+                    if 'TB' in i:
+                        hybrid_size+=float((i.split('TB'))[0])*1024
+                    else:
+                        hybrid_size+= float((i.split('GB'))[0])
+                else:
+                    ssd_size+= float((i.split('GB'))[0])
+                
+        elif 'Flash' in entry:
+            has_Flash = True
+        else:
+            other.append(entry)
+
+        ssd.append(ssd_size)
+        hdd.append(hdd_size)
+        flash.append(flash_size)
+        hybrid.append(hybrid_size)
+
+    mem_dict = {'ssd_size':ssd,'hdd_size':hdd,'flash_size':flash,'hybrid_size':hybrid}
+    mem_df = pd.DataFrame(mem_dict)
+
+    feature_matrix.drop(columns='Memory').join(mem_df)
+    return feature_matrix
