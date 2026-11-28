@@ -9,10 +9,9 @@ def get_data(apply_gar_fix:bool = False):
     if apply_gar_fix:
         #fixing memory column
         feature_matrix = _apply_memory_fix(feature_matrix)
+        feature_matrix = _apply_company_fix(feature_matrix)
 
     return(feature_matrix,target_vector)
-
-
 
 
 
@@ -75,3 +74,14 @@ def _apply_memory_fix(feature_matrix):
 
     feature_matrix.drop(columns='Memory').join(mem_df)
     return feature_matrix
+
+def _apply_company_fix(feature_matrix):
+    company_column = feature_matrix['Company']
+    company_dict_1 = {}
+    new_vals = []
+    for idx,item in enumerate(set(company_column)):
+        company_dict_1[item]=idx
+    for item in list(company_column):
+        new_vals.append(company_dict_1[item])
+    feature_matrix['Company']=new_vals
+    return(feature_matrix)
