@@ -1,0 +1,14 @@
+410 Project Notes
+
+ML Workflow:
+- Data input
+- Data processing
+- ML model selection (done already)
+- Validation
+- Visualization of results
+
+Garrett:
+    - Do analysis (PCA?) on how much the laptop type really matters
+    (gaming,2-in-1,notebook,netbook,ultrabook, workstation) - yes all three "*book" type computers are different things. (based around screen size and processing power)
+
+    - Figure out how to get the memory into categorical or numerical column
