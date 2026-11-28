@@ -13,8 +13,6 @@ def get_data(apply_gar_fix:bool = False):
 
     return(feature_matrix,target_vector)
 
-
-
 def _apply_memory_fix(feature_matrix):
     memory = feature_matrix['Memory']
     ssd = []
@@ -86,8 +84,8 @@ def _apply_memory_fix(feature_matrix):
     mem_dict = {'ssd_size':ssd,'hdd_size':hdd,'flash_size':flash,'hybrid_size':hybrid}
     mem_df = pd.DataFrame(mem_dict)
 
-    feature_matrix.drop(columns='Memory').join(mem_df)
-    return feature_matrix
+    new_matrix = feature_matrix.drop(columns='Memory').join(mem_df)
+    return new_matrix
 
 def _apply_company_fix(feature_matrix):
     company_column = feature_matrix['Company']
