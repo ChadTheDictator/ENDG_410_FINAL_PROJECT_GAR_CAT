@@ -30,6 +30,7 @@ def _apply_memory_fix(feature_matrix):
         hybrid_size = 0
 
         if 'HDD' in entry:
+            print(entry)
             if 'SSD' in entry:
                 ssd_size_str = entry.split(' +  ')
                 if 'TB' in ssd_size_str[0]:
@@ -41,11 +42,22 @@ def _apply_memory_fix(feature_matrix):
                     hdd_size= float((ssd_size_str[1].split('TB'))[0])*1024
                 else:
                     hdd_size = float((ssd_size_str[1].split('GB'))[0])
-            else:
-                if 'TB' in ssd_size_str[0]:
-                    hdd_size+= float((ssd_size_str[0].split('TB'))[0])*1024
+            elif 'Flash' in entry:
+                flash_size_str = entry.split(' +  ')
+                if 'TB' in flash_size_str[0]:
+                    flash_size= float((flash_size_str[0].split('TB'))[0])*1024
                 else:
-                    hdd_size+= float((ssd_size_str[0].split('GB'))[0])
+                    flash_size = float((flash_size_str[0].split('GB'))[0])
+
+                if 'TB' in flash_size_str[1]:
+                    hdd_size= float((flash_size_str[1].split('TB'))[0])*1024
+                else:
+                    hdd_size = float((flash_size_str[1].split('GB'))[0])
+            else:
+                if 'TB' in entry:
+                    hdd_size+= float((entry.split('TB'))[0])*1024
+                else:
+                    hdd_size+= float((entry.split('GB'))[0])
         elif 'SSD' in entry:
             raw = entry.split(' +  ')
             for i in raw:
@@ -60,7 +72,10 @@ def _apply_memory_fix(feature_matrix):
                     ssd_size+= float((i.split('GB'))[0])
                 
         elif 'Flash' in entry:
-            has_Flash = True
+            if 'TB' in entry:
+                flash_size+=float((entry.split('TB'))[0])*1024
+            else:
+                flash_size+= float((entry.split('GB'))[0])
         else:
             other.append(entry)
 
