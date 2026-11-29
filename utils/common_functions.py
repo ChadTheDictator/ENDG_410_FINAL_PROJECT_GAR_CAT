@@ -1,5 +1,6 @@
 # A collection of useful common functions
 import pandas as pd
+import re
 def get_data(apply_gar_fix:bool = False):
     "Helper function to directly get the feature matrix and target vector"
     raw_data = pd.read_csv('laptop_price - dataset.csv')
@@ -10,15 +11,16 @@ def get_data(apply_gar_fix:bool = False):
         #fixing memory column
         feature_matrix = _apply_memory_fix(feature_matrix)
         feature_matrix = _apply_company_fix(feature_matrix)
+        feature_matrix = _apply_res_fix(feature_matrix)
 
     return(feature_matrix,target_vector)
 
 def _apply_memory_fix(feature_matrix):
     memory = feature_matrix['Memory']
-    ssd = []
-    hdd = []
-    flash = []
-    hybrid = []
+    ssd = [] # list of SSD sizes in GB
+    hdd = [] # list of HDD sizes in GB
+    flash = [] # list of flashdrive sized in GB
+    hybrid = [] # list of hybrid sizes in GB
     other = []
 
     for entry in memory:
@@ -97,3 +99,59 @@ def _apply_company_fix(feature_matrix):
         new_vals.append(company_dict_1[item])
     feature_matrix['Company']=new_vals
     return(feature_matrix)
+
+def _apply_res_fix(feature_matrix):
+    resolution = feature_matrix['ScreenResolution']
+    size_w = []
+    size_h = []
+    hd_classification=[]
+    ips = []
+    touchscreen = []
+    retina = []
+
+    for entry in resolution:
+        hd_class = 0 # base of no HD
+        has_ips = 0 # binary, default of False
+        is_touchscreen = 0 # binary, default value of False
+        has_retina = 0 # binary, default value of False
+        lst = entry.split(' ')
+
+        if 'IPS' in lst: has_ips = 1
+        if 'Touchscreen' in lst: is_touchscreen = 1
+        if 'Retina' in lst: has_retina = 1
+        if any(re.search(r'HD.*',i) for i in lst):
+            try:
+                modifier = lst[(lst.index("HD")-1)]
+            except Exception as e:
+                modifier = lst[(lst.index('HD+')-1)]
+            modifier = 'Full'
+            if modifier == 'Full':
+                hd_class = 1 # Full HD considered "Standard" HD resolution
+            elif modifier == 'Ultra':
+                hd_class = 2 # 4k Ultra HD
+            elif modifier == 'Quad':
+                hd_class == 3 # Quad HD+
+
+        w,h = lst[-1].split('x') # Always last item in the list
+        # would rather have 2 numerical columns instead of multiple encoded ones
+        size_w.append(int(w))
+        size_h.append(int(h))
+        ips.append(has_ips)
+        touchscreen.append(is_touchscreen)
+        hd_classification.append(hd_class)
+        retina.append(has_retina)
+
+
+    resolution_dict = {
+        'size_w':size_w,
+        'size_h':size_h,
+        'hd_class':hd_classification,
+        'has_ips':ips,
+        'is_touchscreen':is_touchscreen,
+        'is_retina':retina
+    }
+
+    res_df = pd.DataFrame(resolution_dict)
+    new_matrix = feature_matrix.drop('ScreenResolution',axis='columns').join(res_df)
+    return(new_matrix)
+
