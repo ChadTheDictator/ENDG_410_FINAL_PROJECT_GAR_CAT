@@ -1,14 +1,25 @@
 410 Project Notes
 
-ML Workflow:
-- Data input
-- Data processing
-- ML model selection (done already)
-- Validation
-- Visualization of results
-
 Garrett:
     - Do analysis (PCA?) on how much the laptop type really matters
-    (gaming,2-in-1,notebook,netbook,ultrabook, workstation) - yes all three "*book" type computers are different things. (based around screen size and processing power)
+    (gaming,2-in-1,notebook,netbook,ultrabook, workstation) - yes all three "*book" type 
+    computers are different things. (based around screen size and processing power)
 
     - Figure out how to get the memory into categorical or numerical column
+    - Removed the Product name category off the bat, as it was deemed to not have an impact
+    on the price of the product.
+
+    - Considering doing a PCA to figure out what Features ACTUALLY matter
+
+    ML Workflow:
+        - Data input (DONE)
+        - Data processing
+        - ML model selection (done already)
+        - Validation
+        - Visualization of results
+
+    - will need to encode certain columns, hopefully having one text based column will be ok.
+    - would be better if could turn the CPU type column into overall score of performance
+      instead.
+    - One potential improvement would be to replace the CPU column with overall performance score
+    -

@@ -124,13 +124,12 @@ def _apply_res_fix(feature_matrix):
                 modifier = lst[(lst.index("HD")-1)]
             except Exception as e:
                 modifier = lst[(lst.index('HD+')-1)]
-            modifier = 'Full'
             if modifier == 'Full':
                 hd_class = 1 # Full HD considered "Standard" HD resolution
             elif modifier == 'Ultra':
                 hd_class = 2 # 4k Ultra HD
             elif modifier == 'Quad':
-                hd_class == 3 # Quad HD+
+                hd_class = 3 # Quad HD+
 
         w,h = lst[-1].split('x') # Always last item in the list
         # would rather have 2 numerical columns instead of multiple encoded ones
