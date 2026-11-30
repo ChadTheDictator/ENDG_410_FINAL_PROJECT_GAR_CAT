@@ -9,21 +9,23 @@ def get_data(apply_gar_fix:bool = False, scale:bool = False):
     raw_data = pd.read_csv('laptop_price - dataset.csv')
     target_vector = (raw_data['Price (Euro)'])
     feature_matrix = raw_data.drop(['Price (Euro)','Product'], axis='columns')
+    ct = None
     
     if apply_gar_fix:
         #fixing memory column
         feature_matrix = _apply_memory_fix(feature_matrix)
         feature_matrix = _apply_company_fix(feature_matrix)
         feature_matrix = _apply_res_fix(feature_matrix)
+        ct = ColumnTransformer(
+            ("onehot", OneHotEncoder(sparse_output=False), ['Product','TypeName','CPU_Company','CPU_Type','Memory','GPU_Company','GPU_Type','OpSys'])
+            )
     
     if scale:
         ct = ColumnTransformer(
             ("onehot", OneHotEncoder(sparse_output=False), ['Company','Product','TypeName','ScreenResolution','CPU_Company','CPU_Type','Memory','GPU_Company','GPU_Type','OpSys'])
             )
-        return(feature_matrix,target_vector, ct)
 
-
-    return(feature_matrix,target_vector)
+    return(feature_matrix,target_vector,ct)
 
 def _apply_memory_fix(feature_matrix):
     memory = feature_matrix['Memory']
