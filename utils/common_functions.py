@@ -1,7 +1,10 @@
 # A collection of useful common functions
 import pandas as pd
 import re
-def get_data(apply_gar_fix:bool = False):
+from sklearn.compose import ColumnTransformer
+from sklearn.preprocessing import OneHotEncoder
+
+def get_data(apply_gar_fix:bool = False, scale:bool = False):
     "Helper function to directly get the feature matrix and target vector"
     raw_data = pd.read_csv('laptop_price - dataset.csv')
     target_vector = (raw_data['Price (Euro)'])
@@ -12,6 +15,13 @@ def get_data(apply_gar_fix:bool = False):
         feature_matrix = _apply_memory_fix(feature_matrix)
         feature_matrix = _apply_company_fix(feature_matrix)
         feature_matrix = _apply_res_fix(feature_matrix)
+    
+    if scale:
+        ct = ColumnTransformer(
+            ("onehot", OneHotEncoder(sparse_output=False), ['Company','Product','TypeName','ScreenResolution','CPU_Company','CPU_Type','Memory','GPU_Company','GPU_Type','OpSys'])
+            )
+        return(feature_matrix,target_vector, ct)
+
 
     return(feature_matrix,target_vector)
 
