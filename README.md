@@ -1,10 +1,21 @@
 # ENDG_410_FINAL_PROJECT_GAR_CAT
 This is a repository for a Final Project for the class ENDG 410 at the University of Calgary developed by Catherine Hay and Garrett Posehn
 
-Idea:
+## How to Run:
+
+To run this file, Please ensure you have a the kernal recommended by the course, and run the `models.ipynb` file for all the work.
+Any data pre-processing is done in `utils/common_functions.py`. All other files can be ignored.
+
+
+This code is also available from github by running the code below in your interpreter of choice. 
+
+```git 
+git clone https://github.com/ChadTheDictator/ENDG_410_FINAL_PROJECT_GAR_CAT.git
+ ```
+
+
 
 # Write Up
---------------------------
 
 Tried using various methods to analyze the dataset.
 
